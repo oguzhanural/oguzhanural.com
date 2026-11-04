@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Oğuzhan Ural’s portfolio
 
-## Getting Started
+Personal portfolio built with Next.js App Router, React, and Tailwind CSS.
+Curated profile, project, and contact content lives in `src/content/`.
 
-First, run the development server:
+## Development
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Verification
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Assets and metadata
 
-## Learn More
+The application icon is `src/app/icon.svg`, discovered through the App Router
+file convention. The résumé is served from `public/resume-oguzhan-ural.pdf` at
+`/resume-oguzhan-ural.pdf`. Root metadata uses `src/content/site.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Current implementation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The homepage renders the curated portfolio. `/ask` provides a local conversation
+interface; it is not connected to a language model. `/how-it-works` documents the
+architecture and distinguishes implemented, planned, and future features.
+Production hosting and CI/CD details remain undocumented until deployment.

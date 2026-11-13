@@ -40,6 +40,30 @@ function Still({
   );
 }
 
+/** The lit desktop behind each screen link: wallpaper and a quiet menu bar. */
+function ScreenDesktop() {
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- see Still */}
+      <img
+        className="opening-screen-wallpaper"
+        src="/opening/wallpaper.jpg"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+      />
+      <span className="opening-menubar" aria-hidden="true">
+        <span className="opening-menubar-mark" />
+        <b>Portfolio</b>
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+      </span>
+    </>
+  );
+}
+
 /**
  * Homepage opening. The server render is the complete static hero: the loom
  * poster with name, role and direct links. Where scripting and motion are
@@ -69,17 +93,25 @@ export default function Hero() {
             />
             <div data-opening-desk className="opening-desk-scene">
               <Still name="desk" className="opening-desk" />
-              {/* Real links on the two displays. Inert until the seated scene
-                  is on screen; the same destinations are in the copy below. */}
+              {/* Both displays wake after the cut: the wallpaper, a menu bar
+                  and one labelled link each, clipped to the inner glass of
+                  desk.jpg. Inert until the seated scene is on screen; the
+                  same destinations are always in the copy below. */}
               <ul data-opening-screens className="opening-screens" inert>
-                <li>
-                  <a href="#work" className="opening-screen opening-screen--display">
-                    Selected work <span aria-hidden="true">↓</span>
+                <li className="opening-screen opening-screen--display">
+                  <ScreenDesktop />
+                  <a href="#work" className="opening-screen-link">
+                    <span className="opening-screen-label">
+                      Selected work <span aria-hidden="true">↓</span>
+                    </span>
                   </a>
                 </li>
-                <li>
-                  <Link href="/how-it-works" className="opening-screen opening-screen--laptop">
-                    How it works <span aria-hidden="true">→</span>
+                <li className="opening-screen opening-screen--laptop">
+                  <ScreenDesktop />
+                  <Link href="/how-it-works" className="opening-screen-link">
+                    <span className="opening-screen-label">
+                      How it works <span aria-hidden="true">→</span>
+                    </span>
                   </Link>
                 </li>
               </ul>

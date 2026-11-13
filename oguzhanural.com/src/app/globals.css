@@ -122,9 +122,9 @@ body {
    Two layouts share the markup:
    - narrow / portrait (default): a framed picture above the copy, so the
      landscape artwork is not cropped to a sliver;
-   - wide (min-aspect-ratio 7/5): full-bleed picture with the copy over it
-     and real links on the two displays. Keep this query in sync with
-     WIDE_LAYOUT in HeroOpeningController.tsx.
+   - wide (min-width 48rem, min-aspect-ratio 7/5): full-bleed picture with
+     the copy over it and a labelled link on each display. Keep this query in
+     sync with WIDE_LAYOUT in HeroOpeningController.tsx.
 --------------------------------------------------------------------------- */
 .opening {
   --opening-paper: #fbf6ec;
@@ -209,8 +209,99 @@ body {
   will-change: transform;
 }
 
-.opening-scrim,
+.opening-scrim {
+  display: none;
+}
+
+/* The two displays. Each overlay is clipped to the inner glass of desk.jpg
+   (measured in the 1672 × 941 still) and lives inside the desk scene, so it
+   follows the picture's crop and its settle. `--opening-wake` lights the
+   glass and `--opening-wake-ui` brings in the menu bar and link; both come
+   from scroll progress, so the wake reverses when scrolling back. */
 .opening-screens {
+  position: absolute;
+  inset: 0;
+}
+
+.opening-screen {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 0.2cqw;
+  container-type: size;
+  background: #0c0c0e;
+  opacity: var(--opening-wake, 0);
+}
+
+.opening-screen--display {
+  left: 34.57%;
+  top: 29.76%;
+  width: 38.52%;
+  height: 40.91%;
+}
+
+.opening-screen--laptop {
+  left: 14.47%;
+  top: 55.69%;
+  width: 17.28%;
+  height: 20.19%;
+}
+
+.opening-screen-wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 50%;
+  transform: scale(calc(1.06 - 0.06 * var(--opening-wake, 0)));
+  user-select: none;
+}
+
+/* A faint sheen and edge shadow seat the lit panel behind the painted glass. */
+.opening-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0) 36%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    inset 0 0 12cqh rgb(0 0 0 / 0.22);
+}
+
+.opening-menubar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2.4cqh;
+  height: 5.2cqh;
+  padding-inline: 2.4cqh;
+  font-family: var(--font-sans);
+  font-size: 2.9cqh;
+  line-height: 1;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.92);
+  background: rgb(30 22 16 / 0.28);
+  -webkit-backdrop-filter: blur(1.2cqh) saturate(1.5);
+  backdrop-filter: blur(1.2cqh) saturate(1.5);
+  opacity: var(--opening-wake-ui, 0);
+}
+
+.opening-menubar b {
+  font-weight: 650;
+}
+
+.opening-menubar-mark {
+  width: 2.3cqh;
+  height: 2.3cqh;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* The link fills the glass; its visible, labelled part is the pill. Only
+   shown in the wide layout, where the label is large enough to read. */
+.opening-screen-link {
   display: none;
 }
 
@@ -296,7 +387,7 @@ body {
 }
 
 /* Wide layout: full-bleed picture, copy over the shaded wall on the left. */
-@media (min-width: 40rem) and (min-aspect-ratio: 7/5) {
+@media (min-width: 48rem) and (min-aspect-ratio: 7/5) {
   .opening-stage {
     height: calc(100svh - 4.5rem);
     min-height: 22rem;
@@ -380,77 +471,82 @@ body {
     text-decoration-color: var(--opening-accent);
   }
 
-  /* Links on the displays, positioned in percentages of desk.jpg. */
-  .opening-screens {
-    display: block;
+  .opening-screen-link {
     position: absolute;
     inset: 0;
-    opacity: 0;
-  }
-
-  .opening-screen {
-    position: absolute;
     display: flex;
     align-items: flex-end;
-    gap: 0.4em;
-    padding: 1.5cqw 1.7cqw;
-    border-radius: 0.3cqw;
-    font-family: var(--font-display);
-    line-height: 1.1;
-    color: var(--opening-paper);
-    text-decoration: underline transparent;
-    text-underline-offset: 0.3em;
-    background: linear-gradient(200deg, rgb(251 246 236 / 0.1), rgb(251 246 236 / 0) 55%);
-    transition:
-      background-color var(--duration-fast) ease,
-      text-decoration-color var(--duration-fast) ease;
+    padding: 9cqh 4cqw;
+    color: #fff;
+    text-decoration: none;
+    opacity: var(--opening-wake-ui, 0);
   }
 
-  .opening-screen span {
+  .opening-screen-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 1em 0.55em;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: clamp(0.875rem, 7.4cqh, 1.875rem);
+    font-weight: 550;
+    line-height: 1.1;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    background: rgb(28 20 14 / 0.46);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow: 0 0.4em 1.4em rgb(0 0 0 / 0.28);
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease;
+  }
+
+  .opening-screen-label span {
     color: var(--opening-accent);
   }
 
-  .opening-screen:hover,
-  .opening-screen:focus-visible {
-    background-color: rgb(251 246 236 / 0.1);
-    text-decoration-color: var(--opening-accent);
+  .opening-screen--laptop .opening-screen-link {
+    justify-content: center;
+    padding: 9cqh 3cqw;
   }
 
-  .opening-screen:focus-visible {
+  .opening-screen--laptop .opening-screen-label {
+    font-size: clamp(0.75rem, 9.6cqh, 1.25rem);
+  }
+
+  .opening-screen-link:hover .opening-screen-label,
+  .opening-screen-link:focus-visible .opening-screen-label {
+    border-color: rgb(255 255 255 / 0.7);
+    background: rgb(28 20 14 / 0.66);
+  }
+
+  /* The ring goes on the pill: the link itself is clipped to the glass. */
+  .opening-screen-link:focus-visible {
+    outline: none;
+  }
+
+  .opening-screen-link:focus-visible .opening-screen-label {
     outline: 2px solid var(--opening-accent);
     outline-offset: 3px;
   }
-
-  .opening-screen--display {
-    left: 34.4%;
-    top: 29.3%;
-    width: 38.9%;
-    height: 41.6%;
-    font-size: clamp(1.125rem, 2.7cqw, 3rem);
-  }
-
-  .opening-screen--laptop {
-    left: 14.4%;
-    top: 55.4%;
-    width: 17.5%;
-    height: 20.5%;
-    padding: 0.9cqw 1cqw;
-    font-size: clamp(0.8125rem, 1.3cqw, 1.5rem);
-  }
 }
 
-@media (min-width: 40rem) and (min-aspect-ratio: 7/5) and (min-height: 40rem) {
+@media (min-width: 48rem) and (min-aspect-ratio: 7/5) and (min-height: 40rem) {
   .opening-poem {
     display: block;
   }
 }
 
-/* Pinned sequence: 1.25 viewport heights of scroll travel after the stage
-   pins. `scripting` keeps the extra travel away from no-JS visitors, and
-   reduced motion keeps the static hero. */
+/* Pinned sequence: scroll travel after the stage pins is 1.75 viewport
+   heights in the narrow layout and 2.25 in the wide one. `scripting` keeps
+   the extra travel away from no-JS visitors, and reduced motion keeps the
+   static hero. Phase boundaries live in hero-opening.ts. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .opening {
-    height: 225svh;
+    height: 275svh;
   }
 
   .opening-stage {
@@ -460,9 +556,9 @@ body {
   }
 }
 
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 40rem) and (min-aspect-ratio: 7/5) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 48rem) and (min-aspect-ratio: 7/5) {
   .opening {
-    height: calc(100lvh + 125svh);
+    height: calc(100lvh + 225svh);
   }
 
   .opening-stage {

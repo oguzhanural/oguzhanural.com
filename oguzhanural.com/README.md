@@ -59,8 +59,8 @@ persistent runtime state and can conflict if run together.
 For a browser smoke test, visit `/`, `/ask`, `/how-it-works`, and
 `/resume-oguzhan-ural.pdf`. Check the browser console for runtime or hydration
 errors, follow the navigation links, exercise the local conversation interface,
-and check Tailwind styling and the homepage weave/journey animation at desktop
-and mobile widths. Automated HTTP verification covers route responses, metadata,
+and check Tailwind styling and the homepage opening sequence and journey line at
+desktop and mobile widths. Automated HTTP verification covers route responses, metadata,
 RSC responses, static assets, CSS output, and PDF integrity; it does not replace
 these browser checks.
 

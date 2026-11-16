@@ -12,12 +12,13 @@ export const site = {
   name: "Oğuzhan Ural",
   domain: "oguzhanural.com",
   url: "https://oguzhanural.com",
-  title: "Oğuzhan Ural — Software Engineer",
+  title: "Oğuzhan Ural — Senior Software Engineer",
   description:
-    "Software engineer building reliable backend systems and thoughtful digital products. Explore selected work, engineering decisions, and an AI-assisted portfolio experience.",
+    "Senior Software Engineer building web and mobile products, with a focus on backend systems and production reliability. Selected work and the engineering decisions behind it.",
   email: "oguzhnural@gmail.com",
   nav: [
     { label: "Work", href: "/#work" },
+    { label: "Reading", href: "/reading" },
     { label: "Ask", href: "/ask" },
     { label: "How it works", href: "/how-it-works" },
     { label: "Contact", href: "/#contact" },

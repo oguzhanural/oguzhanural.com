@@ -316,7 +316,7 @@ body {
 }
 
 .opening-eyebrow {
-  display: none;
+  margin-bottom: 0.375rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
@@ -381,7 +381,6 @@ body {
 
 @media (min-height: 44rem) {
   .opening-eyebrow {
-    display: block;
     margin-bottom: 0.75rem;
   }
 }
@@ -563,5 +562,708 @@ body {
 
   .opening-stage {
     height: 100lvh;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   /reading — a wheel of book covers, a list, and a detail panel.
+
+   Both views are always in the document and render the same filtered books;
+   `data-view` on .reading-room shows one. The wheel is plain DOM: each cover
+   knows its index (--i) and the wheel carries one number, --reading-position
+   (in books), which ReadingRoom.tsx derives from the page scroll. Everything
+   else is computed here: a cover's distance from the centre (--d) rotates it
+   about a point far below the stage, so covers travel along an arc.
+
+   Where scripting and motion are allowed the stage is sticky inside a taller
+   track, and scrolling the page turns the wheel; scrolling is never captured.
+   Otherwise the wheel is stepped with its buttons, keys and swipes.
+--------------------------------------------------------------------------- */
+.reading-room {
+  --reading-card-h: min(34svh, 66vw, 22rem);
+  --reading-radius: calc(var(--reading-card-h) * 5);
+  --reading-angle: 9.5deg;
+  /* Scroll distance per book, and the height of the pinned stage. */
+  --reading-travel: 44svh;
+  --reading-stage-h: calc(100svh - 4.5rem);
+  margin-top: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .reading-room {
+    --reading-card-h: min(36svh, 23rem);
+    --reading-radius: calc(var(--reading-card-h) * 4.4);
+    --reading-angle: 14deg;
+  }
+}
+
+.reading-stage {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--color-paper);
+}
+
+.reading-controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding: 0.75rem 1.5rem;
+  border-block: 1px solid var(--color-line);
+}
+
+@media (min-width: 48rem) {
+  .reading-controls {
+    padding-inline: 2.5rem;
+  }
+}
+
+.reading-filters,
+.reading-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.reading-views {
+  gap: 0 0.5rem;
+}
+
+.reading-filter,
+.reading-view,
+.reading-pager-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color var(--duration-fast) ease;
+}
+
+.reading-filter:hover,
+.reading-view:hover,
+.reading-pager-button:hover {
+  color: var(--color-accent);
+}
+
+.reading-filter[aria-pressed="true"],
+.reading-view[aria-pressed="true"] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.5em;
+}
+
+.reading-filter-count {
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+}
+
+.reading-view {
+  gap: 0;
+}
+
+/* One view at a time. Before the page hydrates, a visitor who prefers
+   reduced motion already gets the list. */
+.reading-room[data-view="wheel"] .reading-list-view,
+.reading-room[data-view="list"] .reading-wheel-view {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-room[data-view="wheel"]:not([data-chosen]) .reading-wheel-view {
+    display: none;
+  }
+
+  .reading-room[data-view="wheel"]:not([data-chosen]) .reading-list-view {
+    display: block;
+  }
+}
+
+/* Without JavaScript nothing can turn the wheel: show every book in the list. */
+@media (scripting: none) {
+  .reading-room .reading-wheel-view,
+  .reading-room .reading-views {
+    display: none;
+  }
+
+  .reading-room .reading-list-view {
+    display: block;
+  }
+}
+
+.reading-wheel-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reading-empty {
+  width: 100%;
+  max-width: var(--container-content);
+  margin: auto;
+  padding: 4rem 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+/* ---- Wheel ---- */
+.reading-wheel {
+  --reading-position: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 1rem;
+}
+
+.reading-arc {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: calc(var(--reading-card-h) * 1.24);
+  /* Vertical pans scroll the page; horizontal swipes turn the wheel. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.reading-arc-item,
+.reading-caption {
+  /* Signed and absolute distance from the centre, in books. */
+  --d: calc(var(--i) - var(--reading-position));
+  --away: max(var(--d), calc(-1 * var(--d)));
+}
+
+.reading-arc-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  /* Rotate about a point one radius below the cover, tilt slightly more than
+     the arc does, and let the covers either side sit a little smaller. */
+  transform: translateY(var(--reading-radius)) rotate(calc(var(--d) * var(--reading-angle)))
+    translateY(calc(-1 * var(--reading-radius))) rotate(calc(var(--d) * var(--reading-angle) * 0.2))
+    scale(calc(1 - min(var(--away), 1) * 0.12));
+  opacity: clamp(0, calc(3.4 - var(--away)), 1);
+  will-change: transform;
+}
+
+.reading-arc-item[data-active] {
+  z-index: 1;
+}
+
+.reading-arc-item[data-far] {
+  visibility: hidden;
+}
+
+.reading-cover {
+  --cover-h: var(--reading-card-h);
+  display: block;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.reading-cover:focus-visible {
+  outline-offset: 6px;
+}
+
+/* Sized from a height and the image's own ratio (--cover-ratio, set inline),
+   so a cover is never cropped or stretched. */
+.reading-cover-art {
+  position: relative;
+  display: block;
+  width: calc(var(--cover-h) * var(--cover-ratio));
+  height: var(--cover-h);
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-paper-raised);
+  box-shadow:
+    0 0 0 1px rgb(35 32 27 / 0.1),
+    0 1.25rem 2.5rem -1.25rem rgb(35 32 27 / 0.45);
+  container-type: inline-size;
+}
+
+.reading-cover-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* The typeset title card: the cover when there is no image. */
+.reading-cover-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 9cqw;
+  border-top: 2.5cqw solid var(--color-accent);
+  text-align: left;
+}
+
+.reading-cover-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.75rem, 10.5cqw, 1.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.reading-cover-card-author {
+  font-family: var(--font-mono);
+  font-size: clamp(0.5625rem, 5cqw, 0.8125rem);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.reading-captions {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  padding: 0.25rem 1.5rem 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.reading-caption {
+  grid-area: 1 / 1;
+  max-width: 34rem;
+  translate: 0 calc(var(--d) * 1.25rem);
+  opacity: clamp(0, calc(1 - var(--away) * 2.4), 1);
+}
+
+.reading-caption-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.reading-caption-author {
+  margin-top: 0.375rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.reading-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.reading-pager-position {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+.reading-pager-button[aria-disabled="true"] {
+  color: var(--color-line-strong);
+  cursor: default;
+}
+
+/* ---- List ---- */
+.reading-list-view {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding: 0 1.5rem 2rem;
+}
+
+@media (min-width: 48rem) {
+  .reading-list-view {
+    padding-inline: 2.5rem;
+  }
+}
+
+.reading-row {
+  display: grid;
+  grid-template-columns: 2rem 2.75rem minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: center;
+  width: 100%;
+  padding: 1rem 0.25rem;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.reading-row:hover,
+.reading-row[aria-current="true"] {
+  background: var(--color-paper-raised);
+}
+
+.reading-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.reading-row-number {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--color-muted);
+}
+
+.reading-row-cover {
+  --cover-h: 3.75rem;
+  display: block;
+}
+
+.reading-row-cover .reading-cover-art {
+  box-shadow: 0 0 0 1px rgb(35 32 27 / 0.12);
+}
+
+/* Too small to read: the row itself carries the title and author. */
+.reading-row-cover .reading-cover-card > * {
+  display: none;
+}
+
+.reading-row-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.reading-row-author {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.reading-row-status {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-muted);
+}
+
+.reading-row-arrow {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+@media (min-width: 40rem) {
+  .reading-row {
+    grid-template-columns: 2.5rem 2.75rem minmax(0, 1fr) auto auto;
+    gap: 0 1.5rem;
+  }
+
+  .reading-row-status {
+    display: block;
+  }
+
+  .reading-row-title {
+    font-size: 1.25rem;
+  }
+}
+
+.reading-credit {
+  max-width: var(--container-content);
+  margin: 1.5rem auto 0;
+  padding-inline: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+@media (min-width: 48rem) {
+  .reading-credit {
+    padding-inline: 2.5rem;
+  }
+}
+
+.reading-credit a,
+.reading-detail-source {
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 0.3em;
+}
+
+.reading-credit a:hover,
+.reading-detail-source:hover {
+  color: var(--color-accent);
+}
+
+/* ---- Detail: opens in place, over the page, as a modal dialog ---- */
+.reading-detail {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: 90dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-top: 1px solid var(--color-line-strong);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.reading-detail::backdrop {
+  background: rgb(35 32 27 / 0.5);
+}
+
+/* The page behind keeps its place while the detail is open. */
+html:has(.reading-room) {
+  scrollbar-gutter: stable;
+}
+
+html:has(.reading-detail[open]) {
+  overflow: hidden;
+}
+
+@media (min-width: 48rem) {
+  .reading-detail {
+    inset: 0 0 0 auto;
+    width: min(34rem, 100%);
+    height: 100dvh;
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--color-line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading-detail[open] {
+    animation: reading-detail-up 420ms var(--ease-drift);
+  }
+
+  @media (min-width: 48rem) {
+    .reading-detail[open] {
+      animation-name: reading-detail-across;
+    }
+  }
+
+  .reading-detail[open]::backdrop {
+    animation: reading-backdrop-in 320ms ease-out;
+  }
+}
+
+/* A sheet rising from the bottom edge; a panel drawn in from the right. */
+@keyframes reading-detail-up {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes reading-detail-across {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes reading-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.reading-detail-body {
+  position: relative;
+  min-height: 100%;
+  padding: 1rem 1.5rem 2.5rem;
+}
+
+@media (min-width: 48rem) {
+  .reading-detail-body {
+    padding: 1.5rem 2.5rem 3rem;
+  }
+}
+
+.reading-detail-close {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+}
+
+.reading-detail-close:hover {
+  color: var(--color-accent);
+}
+
+.reading-detail-cover {
+  --cover-h: min(15rem, 34dvh);
+  margin-top: 0.5rem;
+}
+
+.reading-detail-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.reading-detail-status::before {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.reading-detail-title {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 4vw, 2.125rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.reading-detail-subtitle {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+}
+
+.reading-detail-author {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+}
+
+.reading-detail-description,
+.reading-detail-notes p {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--color-ink-soft);
+}
+
+.reading-detail-notes {
+  margin-top: 1.75rem;
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--color-accent);
+}
+
+.reading-detail-notes h3,
+.reading-detail-facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.reading-detail-notes p {
+  margin-top: 0.5rem;
+}
+
+.reading-detail-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.reading-detail-facts dd {
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-soft);
+}
+
+.reading-detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2rem;
+}
+
+.reading-detail-link {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: rgb(140 74 47 / 0.4);
+  text-underline-offset: 0.4em;
+}
+
+.reading-detail-link:hover {
+  color: var(--color-accent-deep);
+}
+
+.reading-detail-source {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+/* Pinned wheel: the track adds one step of scroll per book after the first,
+   and the stage stays put while the page scrolls through it. Short viewports
+   keep the stepped wheel, where the stage can grow to fit its content. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 36rem) {
+  .reading-room[data-view="wheel"] .reading-track {
+    height: calc(var(--reading-stage-h) + (var(--reading-count) - 1) * var(--reading-travel));
+  }
+
+  .reading-room[data-view="wheel"] .reading-stage {
+    position: sticky;
+    top: 0;
+    height: var(--reading-stage-h);
   }
 }

@@ -3,7 +3,8 @@ export type StoryBlock = { type: "text"; text: string };
 
 export const profile = {
   name: "Oğuzhan Ural",
-  role: "Software engineer building reliable systems and thoughtful digital products.",
+  title: "Senior Software Engineer",
+  role: "I build web and mobile products, with a focus on backend systems and production reliability.",
   poeticLine: "Some paths are drawn with a ruler. This one was drawn by hand.",
   story: {
     label: "Becoming",
@@ -27,7 +28,11 @@ export const profile = {
       },
       {
         type: "text",
-        text: "Today I am the founder of Kognitan, a name I created to give my freelance and collaborative product work a professional identity. It is a home for the work I build independently; it is not the limit of where I want to go. I am actively looking for a full-time software engineering role where I can become part of a larger team and help build products used by hundreds of thousands — or millions — of people. My current focus is backend systems, architecture, authentication and authorization, cloud deployment, production reliability, and learning how to use AI as a serious engineering tool rather than a shortcut.",
+        text: "The habit that started in that free software community, building things nobody had assigned, carried into work. Between 2021 and 2023 I founded, built, launched, and sold an independent SaaS product, doing the engineering, the delivery, and the customer conversations myself. From December 2025 to September 2026 I was co-founder and software engineer at Kognitan, where most of what I learned sits in two products: Kognitan QR, a multi-tenant workforce product that began as one customer’s request, and Zümre, an operations platform for educators working in different cities.",
+      },
+      {
+        type: "text",
+        text: "I am looking for a full-time software engineering role where I can become part of a larger team and help build products used by hundreds of thousands — or millions — of people. My attention is on backend systems, distributed systems, and production reliability, and on learning how to use AI as a serious engineering tool rather than a shortcut.",
       },
       {
         type: "text",
@@ -38,14 +43,29 @@ export const profile = {
   currently: {
     label: "Currently",
     intro:
-      "Areas holding my attention right now — not a skills inventory, just where the work is pointed.",
+      "Three areas I am studying and practising through hands-on projects right now. This is where the work is pointed, not a skills inventory.",
     workflow:
       "I actively use AI tools and models including ChatGPT, Claude, Claude Code, Codex, Cursor, and Gemini for different parts of research, implementation, review, and learning. I am also beginning to evaluate open-source models as part of that workflow.",
     focus: [
-      "Production-ready backend architecture",
-      "Authentication and authorization",
-      "Cloud deployment and CI/CD",
-      "AI-assisted product experiences",
+      {
+        area: "Distributed systems",
+        detail:
+          "Queues, event delivery, and change data capture, practised on AWS with ECS, Fargate, Lambda, and SQS, plus Svix and Debezium.",
+      },
+      {
+        area: "Observability",
+        detail:
+          "Instrumenting services with OpenTelemetry and reading them through Prometheus, Grafana, Datadog, and CloudWatch.",
+      },
+      {
+        area: "Reliability",
+        detail: "Load testing, incident response, and safe rollout practices.",
+      },
     ],
+    reading: {
+      label: "Reading",
+      href: "/reading",
+      note: "The books behind this study are on the reading list.",
+    },
   },
 } as const;

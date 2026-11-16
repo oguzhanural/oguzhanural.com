@@ -10,14 +10,6 @@ function Field({ field }: { field: ProjectField }) {
 }
 
 function StudyLink({ link }: { link: ProjectLink }) {
-  if (!link.href) {
-    return (
-      <span className="font-mono text-[0.8125rem] text-muted">
-        {link.label} <span aria-hidden="true">·</span>{" "}
-        <span className="italic">{link.status ?? "in progress"}</span>
-      </span>
-    );
-  }
   return (
     <a
       href={link.href}
@@ -53,9 +45,11 @@ export default function ProjectStudy({ project }: { project: Project }) {
             >
               {project.title}
             </h3>
-            <p className="mt-3 font-mono text-[0.8125rem] text-muted">
-              <Field field={project.timeframe} />
-            </p>
+            {project.timeframe ? (
+              <p className="mt-3 font-mono text-[0.8125rem] text-muted">
+                <Field field={project.timeframe} />
+              </p>
+            ) : null}
           </header>
 
           <div className="max-w-prose">
@@ -91,11 +85,13 @@ export default function ProjectStudy({ project }: { project: Project }) {
               </div>
             </dl>
 
-            <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-              {project.links.map((link) => (
-                <StudyLink key={link.label} link={link} />
-              ))}
-            </p>
+            {project.links.length > 0 ? (
+              <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+                {project.links.map((link) => (
+                  <StudyLink key={link.label} link={link} />
+                ))}
+              </p>
+            ) : null}
           </div>
         </div>
       </article>

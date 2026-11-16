@@ -50,6 +50,7 @@ function DiagramBox({
 
 const contents = [
   { id: "architecture", label: "Architecture overview" },
+  { id: "opening", label: "Scroll-driven opening" },
   { id: "request-flow", label: "Request flow" },
   { id: "knowledge", label: "Curated knowledge source" },
   { id: "grounding", label: "AI grounding" },
@@ -118,7 +119,9 @@ export default function HowItWorksPage() {
           The foundation is a statically-rendered Next.js application (App
           Router, React Server Components, Tailwind CSS). Almost everything is
           plain HTML and CSS generated at build time; JavaScript is limited to
-          two small progressive enhancements — the scroll reveal and the
+          a few progressive enhancements — the scroll reveal, the homepage
+          opening, the reading wheel on{" "}
+          <span className="font-mono text-[0.875em]">/reading</span>, and the
           conversation shell on <span className="font-mono text-[0.875em]">/ask</span>.
           The AI layer, when it arrives, will be a single server-side API route
           in the same application. No database, no CMS, no analytics.
@@ -163,6 +166,24 @@ export default function HowItWorksPage() {
             route already runs today.
           </figcaption>
         </figure>
+
+        <SectionHeading id="opening" status="implemented">
+          Scroll-driven opening
+        </SectionHeading>
+        <p className="mt-4 leading-[1.8] text-ink-soft">
+          The homepage opens on a painted loom and travels through a doorway
+          to a desk as you scroll. The server sends a complete static hero:
+          the loom picture with the name, role, and links. Where scripting and
+          motion are allowed, CSS pins that stage for a little over two
+          screens of scrolling, and a small controller maps the scroll
+          position to one progress value that selects the scene.
+        </p>
+        <ul className="mt-4 list-disc space-y-2 pl-5 leading-relaxed text-ink-soft marker:text-accent/70">
+          <li>Three still images and one four-second clip. The clip never plays; it stays paused and is moved to the frame that matches the scroll position, so scrolling back runs the scene in reverse.</li>
+          <li>The clip is fetched once, after the first picture, and held in memory so any frame can be reached. If it is slow or missing, a still stands in for it.</li>
+          <li>Scrolling stays native. The picture follows the scrollbar with a short, bounded ease, and links that jump past the stage skip the sequence.</li>
+          <li>With reduced motion or without JavaScript, the page keeps the static hero. There is no scroll library and no WebGL.</li>
+        </ul>
 
         <SectionHeading id="request-flow" status="planned">
           Request flow
@@ -232,7 +253,9 @@ export default function HowItWorksPage() {
           Privacy & data retention
         </SectionHeading>
         <p className="mt-4 leading-[1.8] text-ink-soft">
-          No accounts, no tracking pixels, no analytics. Today the{" "}
+          No accounts, no tracking pixels, no analytics. The one third-party
+          request is on <span className="font-mono text-[0.875em]">/reading</span>, where book covers are loaded
+          from Open Library. Today the{" "}
           <span className="font-mono text-[0.875em]">/ask</span> page has no backend at all — messages never leave the
           browser. Once live, conversations will be processed to generate the
           reply and retained at most briefly for operational debugging, with

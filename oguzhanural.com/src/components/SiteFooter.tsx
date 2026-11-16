@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { profile } from "@/content/profile";
 import { site, type ExternalLink } from "@/content/site";
 
 function FooterLink({ link }: { link: ExternalLink }) {
@@ -24,7 +25,7 @@ export default function SiteFooter() {
           <div>
             <p className="font-display text-lg tracking-tight">{site.name}</p>
             <p className="mt-1 max-w-prose text-sm text-muted">
-              Software engineer. This website is itself a project —{" "}
+              {profile.title}. This website is itself a project —{" "}
               <Link
                 href="/how-it-works"
                 className="underline decoration-line-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:text-accent hover:decoration-accent"

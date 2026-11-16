@@ -128,7 +128,7 @@ export default function Hero() {
         </div>
 
         <div data-opening-copy className="opening-copy">
-          <p className="opening-eyebrow">Portfolio · Software engineering</p>
+          <p className="opening-eyebrow">{profile.title}</p>
           <h1 className="opening-name">
             {profile.name.split(" ").map((part, index) => (
               <span key={part}>

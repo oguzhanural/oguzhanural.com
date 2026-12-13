@@ -48,8 +48,9 @@ export default function Home() {
         <small>01 / Becoming</small>
         <h2>{p.story.heading}</h2>
         <p>
-          From a university free software community to building and selling my
-          own SaaS product, then co-founding Kognitan.
+          At every turn, I’ve kept learning, sharing what I know, and growing
+          as a software engineer. Here are a few of the moments that shaped
+          my life and career.
         </p>
         <details>
           <summary>Read my story</summary>

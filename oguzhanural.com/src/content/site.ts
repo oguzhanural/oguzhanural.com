@@ -15,7 +15,7 @@ export const site = {
   title: "Oğuzhan Ural — Senior Software Engineer",
   description:
     "Senior Software Engineer building web and mobile products, with a focus on backend systems and production reliability. Selected work and the engineering decisions behind it.",
-  email: "oguzhnural@gmail.com",
+  email: "developer@oguzhanural.com",
   nav: [
     { label: "Work", href: "/#work" },
     { label: "Reading", href: "/reading" },

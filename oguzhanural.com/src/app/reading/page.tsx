@@ -1,3 +1,4 @@
+import Leaves from "@/components/Leaves";
 import type { Metadata } from "next";
 import ReadingRoom from "@/components/reading/ReadingRoom";
 import { books } from "@/content/reading";
@@ -10,9 +11,9 @@ export const metadata: Metadata = {
 
 export default function ReadingPage() {
   return (
-    <div className="pt-12 md:pt-16">
+    <div className="library">
       <header className="mx-auto max-w-content px-6 md:px-10">
-        <p className="flex items-center gap-3 font-mono text-[0.8125rem] tracking-[0.14em] text-muted uppercase">
+        <Leaves/><p className="flex items-center gap-3 font-mono text-[0.8125rem] tracking-[0.14em] text-muted uppercase">
           <span aria-hidden="true" className="inline-block size-1.5 rounded-full bg-accent" />
           Reading
         </p>
@@ -20,8 +21,7 @@ export default function ReadingPage() {
           The books behind the work.
         </h1>
         <p className="mt-4 max-w-prose text-base leading-[1.8] text-ink-soft">
-          What I am reading, what I have finished, and what is next. Turn the
-          wheel or switch to the list, and open a book for the details.
+          What I am reading, what I have finished, and what is next. Open a book for the details.
         </p>
       </header>
 

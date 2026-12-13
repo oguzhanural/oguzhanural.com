@@ -57,33 +57,40 @@ export default function ProjectStudy({ project }: { project: Project }) {
               <Field field={project.summary} />
             </p>
 
-            <dl className="mt-8 space-y-5 border-l border-line pl-5">
-              {rows.map(({ term, field }) => (
-                <div key={term}>
+            <p>Co-founder · Software engineer</p>
+            <details>
+              <summary>Engineering decisions</summary>
+              <dl className="mt-8 space-y-5 border-l border-line pl-5">
+                {rows.map(({ term, field }) => (
+                  <div key={term}>
+                    <dt className="font-mono text-xs tracking-[0.14em] text-muted uppercase">
+                      {term}
+                    </dt>
+                    <dd className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
+                      <Field field={field} />
+                    </dd>
+                  </div>
+                ))}
+                <div>
                   <dt className="font-mono text-xs tracking-[0.14em] text-muted uppercase">
-                    {term}
+                    Selected decisions
                   </dt>
-                  <dd className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
-                    <Field field={field} />
+                  <dd className="mt-1.5">
+                    <ul className="space-y-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
+                      {project.decisions.map((decision, i) => (
+                        <li key={i} className="flex gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="mt-2.5 block size-1 shrink-0 rounded-full bg-accent/70"
+                          />
+                          <Field field={decision} />
+                        </li>
+                      ))}
+                    </ul>
                   </dd>
                 </div>
-              ))}
-              <div>
-                <dt className="font-mono text-xs tracking-[0.14em] text-muted uppercase">
-                  Selected decisions
-                </dt>
-                <dd className="mt-1.5">
-                  <ul className="space-y-1.5 text-[0.9375rem] leading-relaxed text-ink-soft">
-                    {project.decisions.map((decision, i) => (
-                      <li key={i} className="flex gap-2.5">
-                        <span aria-hidden="true" className="mt-2.5 block size-1 shrink-0 rounded-full bg-accent/70" />
-                        <Field field={decision} />
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            </dl>
+              </dl>
+            </details>
 
             {project.links.length > 0 ? (
               <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2">

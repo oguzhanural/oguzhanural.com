@@ -59,9 +59,8 @@ persistent runtime state and can conflict if run together.
 For a browser smoke test, visit `/`, `/reading`, `/ask`, `/how-it-works`, and
 `/resume-oguzhan-ural.pdf`. Check the browser console for runtime or hydration
 errors, follow the navigation links, exercise the local conversation interface,
-and check Tailwind styling and the homepage opening sequence and journey line at
-desktop and mobile widths. On `/reading`, switch the three filters and the
-Wheel/List views, open and close a book, and repeat with reduced motion. In
+and check Tailwind styling and the binary ocean, chapter transitions, sound and pause controls at
+desktop and mobile widths. On `/reading`, switch the three filters, open and close a book, and repeat with reduced motion. In
 development, `/reading?fixtures` adds placeholder books to the empty
 collections; they are never part of a production build's public list. Automated HTTP verification covers route responses, metadata,
 RSC responses, static assets, CSS output, and PDF integrity; it does not replace
@@ -90,9 +89,11 @@ file convention. The résumé is served from `public/resume-oguzhan-ural.pdf` at
 ## Current implementation
 
 The homepage renders the curated portfolio. `/reading` shows the reading list
-from `src/content/reading.ts` as a scroll-turned wheel of covers or a list, with
+from `src/content/reading.ts` as a filterable list, with
 an in-place detail panel; covers are displayed from Open Library and fall back
 to a typeset title card. `/ask` provides a local conversation
 interface; it is not connected to a language model. `/how-it-works` documents the
 architecture and distinguishes implemented, planned, and future features.
 Production hosting and CI/CD details remain undocumented until deployment.
+
+The homepage uses a lazy Three.js point cloud with scroll-driven shader shapes. The source names and UTF-8 encoding live in src/content/ocean.ts. Motion preferences and WebGL availability determine whether the static SVG or animated ocean appears. Original painted assets remain archived in public/opening.
